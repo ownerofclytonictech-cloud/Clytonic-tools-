@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clytonic Tech - All In One Converter</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#050a1a;color:white}
+header{text-align:center;padding:30px 15px;background:linear-gradient(135deg,#00d4ff,#0066ff)}
+header h1{margin:0;font-size:32px}
+header p{opacity:.9}
+.container{max-width:900px;margin:auto;padding:15px}
+.card{background:#0e1a3a;border:1px solid #1e3a6e;border-radius:16px;padding:18px;margin-bottom:18px}
+.card h2{margin-top:0;color:#00d4ff}
+button{background:#00d4ff;border:none;padding:12px 18px;border-radius:10px;font-weight:bold;cursor:pointer;width:100%;margin-top:10px;color:#000}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:none;margin-top:8px;background:#fff;color:#000}
+img{max-width:100%;border-radius:10px;margin-top:10px}
+footer{text-align:center;padding:20px;opacity:.7;font-size:13px}
+.tab{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.tab button{width:auto;background:#1e3a6e;color:white}
+.tab button.active{background:#00d4ff;color:black}
+.hidden{display:none}
+a{color:#00d4ff}
+</style>
+</head>
+<body>
+<header>
+<h1>CLYTONIC TECH</h1>
+<p>All In One Converter - Free • Fast • No Login</p>
+<p>Made by Clytonic - Binga High School</p>
+</header>
+
+<div class="container">
+<div class="tab">
+<button class="active" onclick="show('pdf',this)">Image to PDF</button>
+<button onclick="show('img',this)">Image Converter</button>
+<button onclick="show('text',this)">Text to PDF</button>
+<button onclick="show('qr',this)">QR Maker</button>
+<button onclick="show('pass',this)">Password Gen</button>
+</div>
+
+<!-- IMAGE TO PDF -->
+<div id="pdf" class="card">
+<h2>🖼️ Image to PDF</h2>
+<p>Select many images, convert to one PDF. Perfect for school notes.</p>
+<input type="file" id="pdfImages" accept="image/*" multiple>
+<button onclick="makePDF()">Convert to PDF & Download</button>
+<div id="pdfStatus"></div>
+</div>
+
+<!-- IMAGE CONVERTER -->
+<div id="img" class="card hidden">
+<h2>🔄 Image Converter</h2>
+<input type="file" id="imgFile" accept="image/*">
+<select id="imgFormat">
+<option value="image/png">Convert to PNG</option>
+<option value="image/jpeg">Convert to JPG</option>
+<option value="image/webp">Convert to WebP</option>
+</select>
+<button onclick="convertImage()">Convert & Download</button>
+<img id="imgPreview">
+</div>
+
+<!-- TEXT TO PDF -->
+<div id="text" class="card hidden">
+<h2>📝 Text to PDF</h2>
+<textarea id="textInput" rows="6" placeholder="Type your notes, assignment, CV..."></textarea>
+<button onclick="textToPDF()">Download as PDF</button>
+</div>
+
+<!-- QR -->
+<div id="qr" class="card hidden">
+<h2>📷 QR Code Maker</h2>
+<input type="text" id="qrText" placeholder="Paste link or WhatsApp number... e.g. https://wa.me/263...">
+<button onclick="makeQR()">Generate QR</button>
+<div id="qrcode" style="background:white;padding:10px;border-radius:10px;margin-top:10px;display:inline-block"></div>
+</div>
+
+<!-- PASSWORD -->
+<div id="pass" class="card hidden">
+<h2>🔐 Password Generator</h2>
+<button onclick="genPass()">Generate Strong Password</button>
+<input type="text" id="passOut" readonly placeholder="Your password will appear here">
+</div>
+
+<div class="card" style="text-align:center">
+<h2>Need Mini MD Exotic Bot?</h2>
+<p>WhatsApp Bot by Clytonic Tech - AI, Downloaders, Games & More</p>
+<a href="https://wa.me/263000000000"><button>Chat on WhatsApp</button></a>
+<p style="font-size:12px">Replace 263000000000 with your real WhatsApp number</p>
+</div>
+</div>
+
+<footer>© 2026 Clytonic Tech • Binga • Zimbabwe • Made with ❤️</footer>
+
+<script>
+function show(id,btn){
+document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('.tab button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+async function makePDF(){
+const { jsPDF } = window.jspdf;
+let files=document.getElementById('pdfImages').files;
+if(!files.length){alert('Select images first');return;}
+document.getElementById('pdfStatus').innerText='Making PDF... please wait';
+let pdf=new jsPDF();
+for(let i=0;i<files.length;i++){
+let img=await readFile(files[i]);
+if(i>0) pdf.addPage();
+pdf.addImage(img,'JPEG',10,10,190,270);
+}
+pdf.save('Clytonic-Tech-Converted.pdf');
+document.getElementById('pdfStatus').innerText='Done ✅ PDF Downloaded';
+}
+function readFile(file){return new Promise(res=>{let r=new FileReader();r.onload=e=>res(e.target.result);r.readAsDataURL(file);})}
+function convertImage(){
+let file=document.getElementById('imgFile').files[0];
+if(!file){alert('Select image');return;}
+let format=document.getElementById('imgFormat').value;
+let reader=new FileReader();
+reader.onload=e=>{
+let img=new Image();img.onload=()=>{
+let c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+let ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+document.getElementById('imgPreview').src=c.toDataURL(format);
+let a=document.createElement('a');a.href=c.toDataURL(format);a.download='clytonic-converted.'+format.split('/')[1];a.click();
+};img.src=e.target.result;
+};reader.readAsDataURL(file);
+}
+function textToPDF(){
+const { jsPDF } = window.jspdf;
+let text=document.getElementById('textInput').value;
+if(!text){alert('Type something');return;}
+let pdf=new jsPDF();pdf.text(pdf.splitTextToSize(text,180),10,20);pdf.save('Clytonic-Text.pdf');
+}
+function makeQR(){
+let t=document.getElementById('qrText').value;
+if(!t){alert('Paste link');return;}
+document.getElementById('qrcode').innerHTML='';
+new QRCode(document.getElementById('qrcode'),{text:t,width:200,height:200});
+}
+function genPass(){
+let chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%';
+let p='';for(let i=0;i<14;i++)p+=chars[Math.floor(Math.random()*chars.length)];
+document.getElementById('passOut').value=p;
+}
+</script>
+</body>
+</html>
